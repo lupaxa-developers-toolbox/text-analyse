@@ -16,13 +16,7 @@ Group = list[tuple[str, str]]
 Report = TextAnalysis | CodeAnalysis
 
 
-def render(
-    result: Report,
-    *,
-    fmt: str = "table",
-    detected: bool = False,
-    stream: TextIO | None = None,
-) -> None:
+def render(result: Report, *, fmt: str = "table", detected: bool = False, stream: TextIO | None = None) -> None:
     """Write ``result`` as a table, plain text, or JSON."""
     output = stream if stream is not None else sys.stdout
     if fmt == "json":
@@ -36,12 +30,7 @@ def render(
     _render_table(result, detected=detected, stream=output)
 
 
-def render_files(
-    rows: list[FileSummary],
-    *,
-    fmt: str = "table",
-    stream: TextIO | None = None,
-) -> None:
+def render_files(rows: list[FileSummary], *, fmt: str = "table", stream: TextIO | None = None) -> None:
     """Write one row per file as a table, plain text, or JSON."""
     output = stream if stream is not None else sys.stdout
     if fmt == "json":
@@ -57,14 +46,7 @@ def render_files(
 
 def _render_file_table(rows: list[FileSummary], *, stream: TextIO) -> None:
     console = Console(file=stream, highlight=False)
-    table = Table(
-        title="Files",
-        box=box.ROUNDED,
-        header_style="bold",
-        title_style="bold",
-        pad_edge=True,
-        expand=False,
-    )
+    table = Table(title="Files", box=box.ROUNDED, header_style="bold", title_style="bold", pad_edge=True, expand=False)
     table.add_column("File", no_wrap=True)
     table.add_column("Mode", no_wrap=True)
     table.add_column("Size", justify="right", no_wrap=True)
@@ -72,37 +54,19 @@ def _render_file_table(rows: list[FileSummary], *, stream: TextIO) -> None:
     table.add_column("Grade", justify="right", no_wrap=True)
     table.add_column("Check", overflow="fold", max_width=42)
     for row in rows:
-        table.add_row(
-            row["path"],
-            row["mode"],
-            row["size"],
-            row["flesch"],
-            row["grade"],
-            row["check"],
-        )
+        table.add_row(row["path"], row["mode"], row["size"], row["flesch"], row["grade"], row["check"])
     console.print(table)
 
 
 def _render_file_plain(rows: list[FileSummary], *, stream: TextIO) -> None:
     print("Files", file=stream)
     for row in rows:
-        print(
-            f"  {row['path']}  {row['mode']}  {row['size']}  "
-            f"Flesch {row['flesch']}  grade {row['grade']}  {row['check']}",
-            file=stream,
-        )
+        print(f"  {row['path']}  {row['mode']}  {row['size']}  Flesch {row['flesch']}  grade {row['grade']}  {row['check']}", file=stream)
 
 
 def _render_table(result: Report, *, detected: bool, stream: TextIO) -> None:
     console = Console(file=stream, highlight=False)
-    table = Table(
-        title=_title(result),
-        box=box.ROUNDED,
-        header_style="bold",
-        title_style="bold",
-        pad_edge=True,
-        expand=False,
-    )
+    table = Table(title=_title(result), box=box.ROUNDED, header_style="bold", title_style="bold", pad_edge=True, expand=False)
     table.add_column("Metric", no_wrap=True, overflow="ellipsis")
     table.add_column("Value", justify="right", overflow="fold", max_width=42)
     first = True
@@ -141,10 +105,7 @@ def _groups(result: Report, *, detected: bool) -> list[Group]:
 def _text_groups(result: TextAnalysis) -> list[Group]:
     minutes = result["estimated_reading_time_minutes"]
     seconds = result["estimated_reading_time_seconds"]
-    if minutes == 0 and seconds == 0:
-        reading_time = "Too little text to estimate"
-    else:
-        reading_time = f"{minutes} min {seconds} sec"
+    reading_time = "Too little text to estimate" if minutes == 0 and seconds == 0 else f"{minutes} min {seconds} sec"
     return [
         [
             ("Characters (with spaces)", _int(result["characters_with_spaces"])),
@@ -170,10 +131,7 @@ def _text_groups(result: TextAnalysis) -> list[Group]:
             ("Flesch–Kincaid grade", f"{result['flesch_kincaid_grade']:.2f}"),
             ("Gunning Fog index", f"{result['gunning_fog_index']:.2f}"),
             ("Reading age (years)", f"{result['estimated_reading_age']:.1f}"),
-            (
-                f"Reading age band ({result['reading_age_band_scheme'].upper()})",
-                result["reading_age_band_label"],
-            ),
+            (f"Reading age band ({result['reading_age_band_scheme'].upper()})", result["reading_age_band_label"]),
         ],
         [
             (f"Reading time ({result['reading_words_per_minute']} wpm)", reading_time),

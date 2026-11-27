@@ -76,15 +76,7 @@ def test_auto_mode_follows_detection() -> None:
 
 
 MARKDOWN = (
-    "# Title\n\n"
-    "The cat sat on the mat.\n\n"
-    "```python\n"
-    "def foo():\n"
-    "    if x:\n"
-    "        return 1\n"
-    "```\n\n"
-    "See the [docs](https://example.com/very/long/path) today.\n\n"
-    '<p align="center">ignored</p>\n'
+    '# Title\n\nThe cat sat on the mat.\n\n```python\ndef foo():\n    if x:\n        return 1\n```\n\nSee the [docs](https://example.com/very/long/path) today.\n\n<p align="center">ignored</p>\n'
 )
 
 

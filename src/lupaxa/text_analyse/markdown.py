@@ -4,14 +4,8 @@ from __future__ import annotations
 
 import re
 
-_CLOSED_FENCE_RE = re.compile(
-    r"^[ ]{0,3}(?P<fence>`{3,}|~{3,})[^\n]*\n(?:.*\n)*?[ ]{0,3}(?P=fence)[ \t]*\n?",
-    re.MULTILINE,
-)
-_OPEN_FENCE_RE = re.compile(
-    r"^[ ]{0,3}(`{3,}|~{3,})[^\n]*(?:\n.*)?\Z",
-    re.MULTILINE | re.DOTALL,
-)
+_CLOSED_FENCE_RE = re.compile(r"^[ ]{0,3}(?P<fence>`{3,}|~{3,})[^\n]*\n(?:.*\n)*?[ ]{0,3}(?P=fence)[ \t]*\n?", re.MULTILINE)
+_OPEN_FENCE_RE = re.compile(r"^[ ]{0,3}(`{3,}|~{3,})[^\n]*(?:\n.*)?\Z", re.MULTILINE | re.DOTALL)
 _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 _IMAGE_RE = re.compile(r"!\[([^\]]*)\]\([^)]*\)")
 _LINK_RE = re.compile(r"\[([^\]]*)\]\([^)]*\)")

@@ -23,10 +23,7 @@ def _patch_client(monkeypatch: pytest.MonkeyPatch, handler: object) -> None:
 
 
 def test_html_body_drops_script_and_style(monkeypatch: pytest.MonkeyPatch) -> None:
-    html = (
-        "<html><body><script>secret</script><style>.x{}</style>"
-        "<noscript>hidden</noscript><p>Hello there.</p></body></html>"
-    )
+    html = "<html><body><script>secret</script><style>.x{}</style><noscript>hidden</noscript><p>Hello there.</p></body></html>"
 
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.headers["user-agent"] == user_agent()

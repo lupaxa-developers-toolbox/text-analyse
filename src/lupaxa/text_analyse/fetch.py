@@ -22,17 +22,10 @@ class Fetched:
 
 def user_agent() -> str:
     """User-Agent sent when fetching a URL."""
-    return (
-        f"text-analyse/{__version__} (+https://github.com/lupaxa-developers-toolbox/text-analyse)"
-    )
+    return f"text-analyse/{__version__} (+https://github.com/lupaxa-developers-toolbox/text-analyse)"
 
 
-def fetch(
-    url: str,
-    *,
-    timeout: float = DEFAULT_TIMEOUT,
-    max_bytes: int = MAX_BODY_BYTES,
-) -> Fetched:
+def fetch(url: str, *, timeout: float = DEFAULT_TIMEOUT, max_bytes: int = MAX_BODY_BYTES) -> Fetched:
     """Download ``url``.
 
     HTML responses drop navigation, headers, footers, and sidebars, then
@@ -43,14 +36,7 @@ def fetch(
     if max_bytes < 1:
         raise ValueError("max_bytes must be positive")
     try:
-        with (
-            httpx.Client(
-                timeout=timeout,
-                follow_redirects=True,
-                headers={"User-Agent": user_agent()},
-            ) as client,
-            client.stream("GET", url) as response,
-        ):
+        with httpx.Client(timeout=timeout, follow_redirects=True, headers={"User-Agent": user_agent()}) as client, client.stream("GET", url) as response:
             try:
                 response.raise_for_status()
             except httpx.HTTPStatusError as exc:
@@ -70,12 +56,7 @@ def fetch(
     return Fetched(text=decoded, is_html=False)
 
 
-def fetch_text(
-    url: str,
-    *,
-    timeout: float = DEFAULT_TIMEOUT,
-    max_bytes: int = MAX_BODY_BYTES,
-) -> str:
+def fetch_text(url: str, *, timeout: float = DEFAULT_TIMEOUT, max_bytes: int = MAX_BODY_BYTES) -> str:
     """Download ``url`` and return the extracted text."""
     return fetch(url, timeout=timeout, max_bytes=max_bytes).text
 
@@ -100,14 +81,7 @@ def _read_limited(response: httpx.Response, max_bytes: int) -> bytes:
 
 _BLOCK_TAGS = ("h1", "h2", "h3", "h4", "h5", "h6", "p", "li")
 _CHROME_ROLES = {"navigation", "banner", "contentinfo"}
-_CHROME_HINTS = (
-    "toc",
-    "sidebar",
-    "table-of-contents",
-    "md-sidebar",
-    "md-nav",
-    "breadcrumb",
-)
+_CHROME_HINTS = ("toc", "sidebar", "table-of-contents", "md-sidebar", "md-nav", "breadcrumb")
 
 
 def _html_to_text(html: str) -> str:

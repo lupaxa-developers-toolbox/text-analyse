@@ -16,49 +16,21 @@ Mode = Literal["auto", "text", "code"]
 
 
 @overload
-def analyse(
-    text: str,
-    *,
-    mode: Literal["text"],
-    source: str | None = None,
-    reading_age_scheme: str = ...,
-    wpm: int = ...,
-) -> TextAnalysis:
+def analyse(text: str, *, mode: Literal["text"], source: str | None = None, reading_age_scheme: str = ..., wpm: int = ...) -> TextAnalysis:
     pass
 
 
 @overload
-def analyse(
-    text: str,
-    *,
-    mode: Literal["code"],
-    source: str | None = None,
-    reading_age_scheme: str = ...,
-    wpm: int = ...,
-) -> CodeAnalysis:
+def analyse(text: str, *, mode: Literal["code"], source: str | None = None, reading_age_scheme: str = ..., wpm: int = ...) -> CodeAnalysis:
     pass
 
 
 @overload
-def analyse(
-    text: str,
-    *,
-    mode: Literal["auto"] = ...,
-    source: str | None = None,
-    reading_age_scheme: str = ...,
-    wpm: int = ...,
-) -> TextAnalysis | CodeAnalysis:
+def analyse(text: str, *, mode: Literal["auto"] = ..., source: str | None = None, reading_age_scheme: str = ..., wpm: int = ...) -> TextAnalysis | CodeAnalysis:
     pass
 
 
-def analyse(
-    text: str,
-    *,
-    mode: Mode = "auto",
-    source: str | None = None,
-    reading_age_scheme: str = "uk",
-    wpm: int = DEFAULT_WPM,
-) -> TextAnalysis | CodeAnalysis:
+def analyse(text: str, *, mode: Mode = "auto", source: str | None = None, reading_age_scheme: str = "uk", wpm: int = DEFAULT_WPM) -> TextAnalysis | CodeAnalysis:
     """Analyse ``text`` as prose, as code, or by guessing from the contents.
 
     ``source`` is a file name or path. Its suffix selects text mode for

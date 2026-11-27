@@ -21,9 +21,7 @@ def test_version(capsys: pytest.CaptureFixture[str]) -> None:
     assert capsys.readouterr().out.strip() == f"text-analyse {__version__}"
 
 
-def test_default_table_from_stdin(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_default_table_from_stdin(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     monkeypatch.setattr(sys, "stdin", StringIO(PASSAGE))
     assert main([]) == 0
     out = capsys.readouterr().out
@@ -43,9 +41,7 @@ def test_json_format(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixt
     assert "Text ·" not in json.dumps(payload)
 
 
-def test_plain_text_format(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_plain_text_format(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     monkeypatch.setattr(sys, "stdin", StringIO(PASSAGE))
     assert main(["--format", "text"]) == 0
     out = capsys.readouterr().out
@@ -64,18 +60,14 @@ def test_file_and_code_mode(tmp_path: Path, capsys: pytest.CaptureFixture[str]) 
     assert "Function-like blocks" in out
 
 
-def test_markdown_file_is_text_in_auto_mode(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_markdown_file_is_text_in_auto_mode(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     path = tmp_path / "README.md"
     path.write_text("def foo():\n    if x:\n        return 1\n" * 5, encoding="utf-8")
     assert main(["-f", str(path)]) == 0
     assert "text · auto" in capsys.readouterr().out
 
 
-def test_python_file_is_code_in_auto_mode(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_python_file_is_code_in_auto_mode(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     path = tmp_path / "sample.py"
     path.write_text("def foo():\n    if x:\n        return 1\n", encoding="utf-8")
     assert main([str(path)]) == 0
@@ -105,17 +97,13 @@ def test_missing_file(capsys: pytest.CaptureFixture[str]) -> None:
     assert "Error reading file" in capsys.readouterr().err
 
 
-def test_us_scheme_in_table(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_us_scheme_in_table(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     monkeypatch.setattr(sys, "stdin", StringIO(PASSAGE))
     assert main(["--reading-age-scheme", "us", "--mode", "text"]) == 0
     assert "Kindergarten" in capsys.readouterr().out
 
 
-def test_html_url_is_text_in_auto_mode(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_html_url_is_text_in_auto_mode(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     code = "def foo():\n    if x:\n        return 1\n" * 5
 
     def fake_fetch(_url: str) -> Fetched:
@@ -126,9 +114,7 @@ def test_html_url_is_text_in_auto_mode(
     assert "text · auto" in capsys.readouterr().out
 
 
-def test_html_url_can_be_forced_to_code(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_html_url_can_be_forced_to_code(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     code = "def foo():\n    if x:\n        return 1\n"
 
     def fake_fetch(_url: str) -> Fetched:
@@ -139,9 +125,7 @@ def test_html_url_can_be_forced_to_code(
     assert "code · forced" in capsys.readouterr().out
 
 
-def test_min_flesch_failure(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_min_flesch_failure(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     monkeypatch.setattr(sys, "stdin", StringIO(PASSAGE))
     assert main(["--mode", "text", "--min-flesch", "200"]) == 1
     captured = capsys.readouterr()
@@ -149,33 +133,25 @@ def test_min_flesch_failure(
     assert "below 200" in captured.err
 
 
-def test_max_grade_failure(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_max_grade_failure(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     monkeypatch.setattr(sys, "stdin", StringIO(PASSAGE))
     assert main(["--mode", "text", "--max-grade", "-2"]) == 1
     assert "above -2" in capsys.readouterr().err
 
 
-def test_readability_check_passes(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_readability_check_passes(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     monkeypatch.setattr(sys, "stdin", StringIO(PASSAGE))
     assert main(["--mode", "text", "--min-flesch", "50", "--wpm", "100"]) == 0
     assert "Reading time (100 wpm)" in capsys.readouterr().out
 
 
-def test_readability_check_rejects_code(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_readability_check_rejects_code(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     monkeypatch.setattr(sys, "stdin", StringIO("def foo():\n    return 1\n"))
     assert main(["--mode", "code", "--min-flesch", "60"]) == 2
     assert "apply to text only" in capsys.readouterr().err
 
 
-def test_several_files_print_one_row_each(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_several_files_print_one_row_each(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     easy = tmp_path / "easy.md"
     hard = tmp_path / "hard.md"
     easy.write_text("The cat sat on the mat. The dog sat on the log.\n", encoding="utf-8")
@@ -192,10 +168,7 @@ def test_check_prints_only_failures(tmp_path: Path, capsys: pytest.CaptureFixtur
     easy = tmp_path / "easy.md"
     hard = tmp_path / "hard.md"
     easy_text = "The cat sat on the mat. The dog sat on the log."
-    hard_text = (
-        "Operationalisation of phenomenological epistemological infrastructures "
-        "requires interdisciplinary reconceptualisation."
-    )
+    hard_text = "Operationalisation of phenomenological epistemological infrastructures requires interdisciplinary reconceptualisation."
     easy.write_text(easy_text + "\n", encoding="utf-8")
     hard.write_text(hard_text + "\n", encoding="utf-8")
     easy_score = analyse(easy_text, mode="text")["flesch_reading_ease"]
@@ -209,9 +182,7 @@ def test_check_prints_only_failures(tmp_path: Path, capsys: pytest.CaptureFixtur
     assert "below" in out
 
 
-def test_check_on_a_passing_file_is_silent(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_check_on_a_passing_file_is_silent(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     path = tmp_path / "easy.md"
     path.write_text("The cat sat on the mat.\n", encoding="utf-8")
     assert main([str(path), "--check", "--min-flesch", "0"]) == 0
@@ -223,9 +194,7 @@ def test_check_needs_a_threshold(capsys: pytest.CaptureFixture[str]) -> None:
     assert "--min-flesch" in capsys.readouterr().err
 
 
-def test_directory_walks_documentation_and_skips_source(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_directory_walks_documentation_and_skips_source(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     docs = tmp_path / "docs"
     nested = docs / "nested"
     nested.mkdir(parents=True)
@@ -243,9 +212,7 @@ def test_directory_walks_documentation_and_skips_source(
     assert "hidden.md" not in out
 
 
-def test_checks_on_code_files_only_exit_2(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_checks_on_code_files_only_exit_2(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     path = tmp_path / "sample.py"
     path.write_text("def foo():\n    return 1\n", encoding="utf-8")
     other = tmp_path / "other.py"

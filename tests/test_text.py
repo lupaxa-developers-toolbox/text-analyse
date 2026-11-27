@@ -61,14 +61,8 @@ def test_abbreviations_stay_inside_the_sentence() -> None:
 
 
 def test_language_judgement() -> None:
-    english = (
-        "The project is a community of independent developers and contributors "
-        "building useful software for people who value clean tools."
-    )
-    other = (
-        "Le projet est une communaute de developpeurs qui construit des outils "
-        "utiles pour tout le monde chaque jour vraiment sans pause."
-    )
+    english = "The project is a community of independent developers and contributors building useful software for people who value clean tools."
+    other = "Le projet est une communaute de developpeurs qui construit des outils utiles pour tout le monde chaque jour vraiment sans pause."
     assert analyse_text(english)["language_label"] == "English"
     assert analyse_text(other)["language"] == "other"
     assert "rough guide" in analyse_text(other)["language_label"]

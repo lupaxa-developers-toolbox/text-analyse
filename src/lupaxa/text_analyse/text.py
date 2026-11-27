@@ -12,10 +12,7 @@ from lupaxa.text_analyse.types import TextAnalysis
 WORD_RE = re.compile(r"\b[\w']+\b", re.UNICODE)
 VOWELS_RE = re.compile(r"[aeiouy]+", re.IGNORECASE)
 _WHITESPACE_RE = re.compile(r"\s+")
-_ABBREVIATION_RE = re.compile(
-    r"\b(?:e\.g|i\.e|U\.S|U\.K|Mr|Mrs|Ms|Dr|Prof|etc|vs)\.",
-    re.IGNORECASE,
-)
+_ABBREVIATION_RE = re.compile(r"\b(?:e\.g|i\.e|U\.S|U\.K|Mr|Mrs|Ms|Dr|Prof|etc|vs)\.", re.IGNORECASE)
 _MIN_LANGUAGE_WORDS = 8
 _ENGLISH_FUNCTION_RATIO = 0.12
 
@@ -174,12 +171,7 @@ def reading_age_band(age: float, scheme: str = "uk") -> str:
     return "Adult / Professional / Academic"
 
 
-def analyse_text(
-    text: str,
-    *,
-    reading_age_scheme: str = "uk",
-    wpm: int = DEFAULT_WPM,
-) -> TextAnalysis:
+def analyse_text(text: str, *, reading_age_scheme: str = "uk", wpm: int = DEFAULT_WPM) -> TextAnalysis:
     """Analyse natural-language text.
 
     Readability labels are part of the result. ``reading_age_scheme`` is
